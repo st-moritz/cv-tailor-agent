@@ -1,0 +1,7 @@
+# Local project instructions, source CVs and generated PDFs
+/CLAUDE.md
+/output/
+/.claude/skills/cv-tailor/assets/past-cvs/*
+!/.claude/skills/cv-tailor/assets/past-cvs/.gitkeep
+.DS_Store
+**/__pycache__/
