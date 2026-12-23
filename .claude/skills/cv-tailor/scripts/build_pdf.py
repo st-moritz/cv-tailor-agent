@@ -2,7 +2,7 @@
 """Render the tailored CV (WSO layout, exactly one page) or the tailoring notes to PDF.
 
 Usage:
-  build_pdf.py cv    CV.json    OUT.pdf [--sources DIR] [--replace]   (default sources: skill assets/past-cvs/ and project output/)
+  build_pdf.py cv    CV.json    OUT.pdf [--md OUT.md] [--sources DIR] [--replace]   (default sources: skill assets/past-cvs/ and project output/)
   build_pdf.py notes NOTES.json OUT.pdf [--replace]
 
 cv:    tries body sizes 11 -> 10pt and keeps the largest that fits on one page.
@@ -119,6 +119,22 @@ def render_cv(cv, path, size):
     return fitz.open(path)
 
 
+def cv_md(cv):
+    """The CV as Markdown, in the shape sources.parse_md reads back."""
+    def labels(x):
+        return [f"**{l['label']}:** {l['text']}\n" for l in x.get("lines", [])]
+
+    out = [f"# {cv['name']}", " | ".join(c["url"] if isinstance(c, dict) else c for c in cv["contact"])]
+    for sec in cv["sections"]:
+        out += ["", f"## {upper(sec['title'], cv.get('lang'))}"]
+        for e in sec.get("entries", []):
+            role = " ".join(x for x in (e.get("role"), e.get("dates")) if x)
+            out.append(" ".join(x for x in (f"**{e['org']}**", e.get("location"), role and f"*{role}*") if x))
+            out += [""] + labels(e) + [f"- {b}" for b in e.get("bullets", [])]
+        out += labels(sec)
+    return "\n".join(out).rstrip() + "\n"
+
+
 def strings(obj):
     if isinstance(obj, str):
         yield obj
@@ -182,6 +198,10 @@ def build_cv(args):
           f"pdf: {args.out}\npreview: {preview}")
     for w in lint(cv, args.sources):
         print(w if w.startswith("NOTE:") else "WARNING: " + w)
+    if args.md:  # written after lint, so this CV never counts as a source for its own numbers
+        with open(args.md, "w", encoding="utf8") as f:
+            f.write(cv_md(cv))
+        print(f"md: {args.md}")
 
 
 # ---------------------------------------------------------------- notes
@@ -220,11 +240,13 @@ def main():
     ap.add_argument("kind", choices=["cv", "notes"])
     ap.add_argument("json")
     ap.add_argument("out")
+    ap.add_argument("--md")
     ap.add_argument("--sources")
     ap.add_argument("--replace", action="store_true")
     args = ap.parse_args()
-    if os.path.exists(args.out) and not args.replace:
-        sys.exit(f"{args.out} already exists. Pick another name, or pass --replace only if this run created it.")
+    for path in filter(None, (args.out, args.md)):
+        if os.path.exists(path) and not args.replace:
+            sys.exit(f"{path} already exists. Pick another name, or pass --replace only if this run created it.")
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     (build_cv if args.kind == "cv" else build_notes)(args)
 

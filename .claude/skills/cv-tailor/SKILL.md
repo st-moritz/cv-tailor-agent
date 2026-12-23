@@ -1,14 +1,14 @@
 ---
 name: cv-tailor
-description: Tailor a one-page WSO-format CV and a notes PDF from all past CVs. Use when the user pastes, links or attaches a job posting and asks for a CV, resume or application for it.
+description: Tailor a one-page WSO-format CV PDF from all past CVs. Use when the user pastes, links or attaches a job posting and/or asks for a CV, resume or application for it.
 ---
 # CV tailor
 
-Produce a one-page CV and a separate notes PDF in the project's `output/`. Follow the headings in order, reading each linked file when you reach it. Links are relative to this skill.
+Produce a one-page CV. Follow the headings in order, reading each linked file when you reach it. Links are relative to this skill.
 
 ## [Locations](implementation/locations.md) and [priorities](implementation/priorities.md)
 
-Set up the paths and read the project rules if present. Prefer source material. Never invent names, contact details, university, degree, GPA, employers, dates or certifications. List every unsourced claim under "Invented" and conflicts under "To confirm".
+Set up the paths and read the project rules if present. Prefer source material. Never invent names, contact details, university, degree, GPA, employers, dates.
 
 ## 1. [Get the posting](implementation/posting.md)
 
@@ -32,7 +32,7 @@ Keep the main CV's structure and prioritise the most relevant material.
 
 ## 6. [Build the CV](implementation/build.md)
 
-Generate both PDFs, resolve warnings and check the page fit.
+Generate the CV PDFs, resolve warnings and check the page fit.
 
 ## 7. [Check it](implementation/check.md)
 

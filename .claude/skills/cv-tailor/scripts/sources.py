@@ -11,7 +11,8 @@ The main CV is $CV_MAIN, or else the CV file with the shortest name (e.g. CV_Jan
 The bank lists every CV read, then per employer every distinct bullet wording
 tagged with the CVs it appears in, the titles/dates/GPA used across versions,
 and all coursework and skills with counts. Skips the writing guide, *_notes
-files, and .docx files that have a same-named PDF or .md; identical files count once.
+files, .pdf files that have a same-named .md,
+and .docx files that have a same-named PDF or .md; identical files count once.
 """
 import datetime as dt, hashlib, os, re, sys, zipfile
 from collections import defaultdict
@@ -49,6 +50,7 @@ def cv_files(folders=None):
         folders = [folders]
     paths = [os.path.join(d, n) for d in folders or DEFAULT_DIRS if os.path.isdir(d) for n in os.listdir(d)]
     stems = {os.path.splitext(os.path.basename(p))[0] for p in paths if p.lower().endswith((".pdf", ".md"))}
+    md_stems = {os.path.splitext(os.path.basename(p))[0] for p in paths if p.lower().endswith(".md")}
     out, seen = [], set()
     for path in sorted(paths, key=lambda p: (file_date(p), os.path.getmtime(p)), reverse=True):
         n = os.path.basename(path)
@@ -56,7 +58,7 @@ def cv_files(folders=None):
         ext = ext.lower()
         if ext not in (".pdf", ".docx", ".md") or "guide" in n.lower() or stem.lower().endswith("_notes"):
             continue
-        if ext == ".docx" and stem in stems:
+        if (ext == ".docx" and stem in stems) or (ext == ".pdf" and stem in md_stems):
             continue
         digest = hashlib.md5(open(path, "rb").read()).hexdigest()
         if digest in seen:

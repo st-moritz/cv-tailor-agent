@@ -1,7 +1,7 @@
 # Report
 
 In chat, keep it brief:
-- both PDF paths
+- CV PDF path
 - how many past CVs were analysed (e.g. "20/20"), and which ones were closest
 - body size and fill
 - the 3 most important tailoring decisions
