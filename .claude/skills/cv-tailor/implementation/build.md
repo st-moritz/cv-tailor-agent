@@ -1,7 +1,7 @@
 # Build the CV
 
 ```bash
-python3 "$SKILL_DIR/scripts/build_pdf.py" cv "$WORK/cv.json" \
+python3 "$SKILL_DIR/scripts/build_pdf.py" "$WORK/cv.json" \
   "$PROJECT_DIR/output/${NAME}_COMPANY_ROLE.pdf" \
   --md "$SKILL_DIR/assets/past-cvs/${NAME}_COMPANY_ROLE.md"
 ```

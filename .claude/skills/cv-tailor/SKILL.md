@@ -32,7 +32,7 @@ Keep the main CV's structure and prioritise the most relevant material.
 
 ## 6. [Build the CV](implementation/build.md)
 
-Generate the CV PDFs, resolve warnings and check the page fit.
+Generate the CV PDF, resolve warnings and check the page fit.
 
 ## 7. [Check it](implementation/check.md)
 
@@ -40,4 +40,4 @@ Inspect the preview, verify the content against the sources and rebuild if neede
 
 ## 8. [Report](implementation/report.md)
 
-Return both PDF paths, source coverage, layout, key decisions and all items requiring disclosure or confirmation.
+Return the CV PDF path, source coverage, layout, key decisions and all items requiring disclosure or confirmation.

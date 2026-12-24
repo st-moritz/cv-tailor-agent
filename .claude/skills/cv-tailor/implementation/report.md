@@ -8,4 +8,4 @@ In chat, keep it brief:
 - every "Invented" item, so the user can prepare to talk about it
 - every "To confirm" item
 
-If a file-sending tool is available, send both PDFs.
+If a file-sending tool is available, send the CV PDF.

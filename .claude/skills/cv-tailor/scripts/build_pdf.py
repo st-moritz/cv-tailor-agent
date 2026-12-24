@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Render the tailored CV (WSO layout, exactly one page) or the tailoring notes to PDF.
+"""Render the tailored CV (WSO layout, exactly one page) to PDF.
 
 Usage:
-  build_pdf.py cv    CV.json    OUT.pdf [--md OUT.md] [--sources DIR] [--replace]   (default sources: skill assets/past-cvs/ and project output/)
-  build_pdf.py notes NOTES.json OUT.pdf [--replace]
+  build_pdf.py CV.json OUT.pdf [--md OUT.md] [--sources DIR] [--replace]   (default sources: skill assets/past-cvs/ and project output/)
 
-cv:    tries body sizes 11 -> 10pt and keeps the largest that fits on one page.
-       Exits with code 2 (and writes nothing to OUT) if it still overflows at 10pt.
-       Warns about weak or -ing bullet openers, and lists (as NOTE lines) numbers
-       that appear in no source CV or in only one, so invented or single-source
-       figures can be listed under "Invented" in the notes. Writes a PNG preview next to CV.json.
-notes: explanation + alignment summary, minimal.
-Both refuse to overwrite an existing OUT unless --replace is given.
+Tries body sizes 11 -> 10pt and keeps the largest that fits on one page.
+Exits with code 2 (and writes nothing to OUT) if it still overflows at 10pt.
+Warns about weak or -ing bullet openers, and lists (as NOTE lines) numbers
+that appear in no source CV or in only one, so invented or single-source
+figures can be listed under "Invented" in the report. Writes a PNG preview next to CV.json.
+Refuses to overwrite an existing OUT unless --replace is given.
 """
 import argparse, json, os, re, shutil, sys
 from xml.sax.saxutils import escape
@@ -35,7 +33,7 @@ ARIAL = ("/System/Library/Fonts/Supplemental",
 FACES = ("Pal", "Pal-B", "Pal-I", "Pal-BI")
 SIZES = (11, 10.75, 10.5, 10.25, 10)  # the guide allows 10-11pt body text
 MARGIN_X, MARGIN_Y = 0.6 * inch, 0.5 * inch
-LINK, MUTE = "#0563C1", "#555555"
+LINK = "#0563C1"
 WEAK = {"responsible", "helped", "assisted", "worked", "tasked", "involved", "participated", "supported"}
 
 
@@ -204,40 +202,8 @@ def build_cv(args):
         print(f"md: {args.md}")
 
 
-# ---------------------------------------------------------------- notes
-
-def build_notes(args):
-    n = json.load(open(args.json))
-    font = register_fonts()
-    body = ParagraphStyle("body", fontName="Pal", fontSize=11, leading=15)
-    title = ParagraphStyle("title", parent=body, fontName="Pal-B", fontSize=18, leading=22)
-    sub = ParagraphStyle("sub", parent=body, textColor=HexColor(MUTE))
-    head = ParagraphStyle("head", parent=body, fontName="Pal-B", fontSize=12.5, leading=16, spaceBefore=14)
-    bullet = ParagraphStyle("bullet", parent=body, leftIndent=14, bulletIndent=2, spaceAfter=3)
-
-    line = " · ".join(esc(x) for x in (n.get("role"), n.get("company"), n.get("date")) if x)
-    story = [Paragraph("CV Tailoring Notes", title), Spacer(0, 3), Paragraph(line, sub)]
-    if n.get("sources"):
-        story.append(Paragraph(esc(n["sources"]), sub))
-    for key, heading in (("decisions", "Tailoring decisions"), ("alignment", "Alignment with the role"),
-                         ("keywords", "Keywords worked in"), ("invented", "Invented (not in any source CV)"),
-                         ("to_confirm", "To confirm")):
-        items = n.get(key) or []
-        if not items:
-            continue
-        story += [Paragraph(heading, head),
-                  HRFlowable(width="100%", thickness=0.5, color=HexColor("#999999"), spaceBefore=2, spaceAfter=5)]
-        if key == "keywords":
-            story.append(Paragraph(esc(", ".join(items)), body))
-        else:
-            story += [Paragraph(esc(i), bullet, bulletText="•") for i in items]
-    page_doc(args.out, inch, 0.9 * inch, title="CV Tailoring Notes").build(story)
-    print(f"font: {font}\npages: {fitz.open(args.out).page_count}\npdf: {args.out}")
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["cv", "notes"])
     ap.add_argument("json")
     ap.add_argument("out")
     ap.add_argument("--md")
@@ -248,7 +214,7 @@ def main():
         if os.path.exists(path) and not args.replace:
             sys.exit(f"{path} already exists. Pick another name, or pass --replace only if this run created it.")
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    (build_cv if args.kind == "cv" else build_notes)(args)
+    build_cv(args)
 
 
 if __name__ == "__main__":
